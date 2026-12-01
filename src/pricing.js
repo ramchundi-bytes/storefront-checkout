@@ -20,10 +20,10 @@ function linePrice(item) {
   return { full, bulk };
 }
 
-/** What a promo code takes off the discounted subtotal. Rounded once, with the order's totals. */
+/** What a promo code takes off the discounted subtotal, in whole cents. */
 function promoDiscount(promo, amount) {
   if (!promo) return 0;
-  if (promo.type === 'percent') return (amount * promo.value) / 100;
+  if (promo.type === 'percent') return Math.round((amount * promo.value) / 100);
   if (promo.type === 'fixed') return Math.min(promo.value, amount);
   return 0;
 }
@@ -51,12 +51,12 @@ export function priceOrder(order) {
 
   const afterBulk = subtotal - bulk;
   const promoOff = promoDiscount(promo, afterBulk);
-  const discount = bulk + promoOff;
+  const discount = Math.round(bulk + promoOff);
   const taxable = subtotal - discount;
   const freeShipping = promo?.type === 'shipping' || taxable >= FREE_SHIPPING_FROM_CENTS;
   const shipping = freeShipping ? 0 : SHIPPING_CENTS;
   const tax = Math.round(taxable * TAX_RATE);
   const total = taxable + shipping + tax;
 
-  return { subtotal, discount: Math.round(discount), shipping, tax, total };
+  return { subtotal, discount, shipping, tax, total };
 }
