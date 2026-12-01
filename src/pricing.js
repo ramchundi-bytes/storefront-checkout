@@ -23,7 +23,7 @@ function linePrice(item) {
 /** What a promo code takes off the discounted subtotal. Rounded once, with the order's totals. */
 function promoDiscount(promo, amount) {
   if (!promo) return 0;
-  if (promo.type === 'percent') return (amount * promo.value) / 100;
+  if (promo.type === 'percent') return Math.round((amount * promo.value) / 100);
   if (promo.type === 'fixed') return Math.min(promo.value, amount);
   return 0;
 }
