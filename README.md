@@ -22,3 +22,8 @@ synthetic checkout. When synthetic orders fail, the release workflow posts the r
 hook (`ALERT_HOOK_URL` and `ALERT_HOOK_TOKEN` repository secrets).
 
 Changes go through pull requests; `main` is what customers run.
+
+## Demo reset
+
+`scripts/reset-demo.sh` closes open pull requests, restores a healthy `main` if needed and re-opens the
+"Simplify discount rounding" pull request, ready to merge.
