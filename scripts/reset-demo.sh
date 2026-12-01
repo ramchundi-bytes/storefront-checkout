@@ -20,14 +20,15 @@ for branch in $(git branch -r --format '%(refname:short)' | sed -n 's#^origin/##
   git push -q origin --delete "$branch" && echo "Deleted branch $branch"
 done
 
-# 2. main healthy: if the bug is live (the monitor fails), put the healthy pricing back.
-if ! node monitor/synthetic.js >/dev/null; then
-  git show "$(git rev-list --max-parents=0 HEAD)":src/pricing.js > src/pricing.js
-  git commit -q -am "Restore discount rounding before the demo"
+# 2. main back to the original code and tests (a fix from an earlier run may have added a test that would catch the bug).
+root_commit="$(git rev-list --max-parents=0 HEAD)"
+git checkout "$root_commit" -- src test
+if ! git diff --cached --quiet; then
+  git commit -q -m "Reset the demo: original checkout code and tests"
   git push -q origin main
-  echo "main restored (the release turns the board green in about a minute)"
+  echo "main reset to the original code (the release turns the board green in about a minute)"
 else
-  echo "main is healthy"
+  echo "main is already the original code"
 fi
 
 # 3. The bug, as an open pull request that passes its tests.
