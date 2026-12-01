@@ -26,6 +26,29 @@ test('applies a percentage promo code', () => {
   assert.equal(price.total, 4500 + 695 + 399);
 });
 
+test('a percentage promo on a price that is not a multiple of 10 still gives whole cents (syn-05)', () => {
+  const price = priceOrder({ items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }], promoCode: 'WELCOME10' });
+  assert.deepEqual(price, { subtotal: 4999, discount: 500, shipping: 695, tax: 399, total: 5593 });
+});
+
+test('a 20% promo on a price that is not a multiple of 5 still gives whole cents (syn-06)', () => {
+  const price = priceOrder({ items: [{ sku: 'headphones', unitPrice: 12999, quantity: 1 }], promoCode: 'SAVE20' });
+  assert.deepEqual(price, { subtotal: 12999, discount: 2600, shipping: 0, tax: 923, total: 11322 });
+});
+
+test('percentage promos always produce whole-cent discounts, taxes and totals', () => {
+  for (const promoCode of ['WELCOME10', 'SAVE20']) {
+    for (let unitPrice = 1; unitPrice <= 20000; unitPrice += 37) {
+      for (let quantity = 1; quantity <= 6; quantity += 1) {
+        const price = priceOrder({ items: [{ sku: 'x', unitPrice, quantity }], promoCode });
+        for (const field of ['discount', 'tax', 'total']) {
+          assert.ok(Number.isInteger(price[field]), `${promoCode} ${unitPrice}x${quantity}: ${field}=${price[field]}`);
+        }
+      }
+    }
+  }
+});
+
 test('a fixed promo never takes more than the order is worth', () => {
   const price = priceOrder({ items: [{ sku: 'pen', unitPrice: 1000, quantity: 1 }], promoCode: 'TAKE15' });
   assert.equal(price.discount, 1000);
