@@ -47,3 +47,17 @@ test('checkout authorizes the order total', () => {
   assert.equal(result.payment.authorized, true);
   assert.equal(result.payment.amount, result.total);
 });
+
+test('checkout authorizes syn-05 at a whole-cent percentage-promo total', () => {
+  // A 10% promo on 4999 is 499.9 cents; it must round to 500 before tax, so the total is 5593 cents, not 5593.1.
+  const result = checkout({ id: 'syn-05', items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }], promoCode: 'WELCOME10' });
+  assert.equal(result.discount, 500);
+  assert.equal(result.payment.amount, 5593);
+});
+
+test('checkout authorizes syn-06 at a whole-cent 20% promo total', () => {
+  // A 20% promo on 12999 is 2599.8 cents; it must round to 2600 before tax, so the total is 11322 cents, not 11322.2.
+  const result = checkout({ id: 'syn-06', items: [{ sku: 'headphones', unitPrice: 12999, quantity: 1 }], promoCode: 'SAVE20' });
+  assert.equal(result.discount, 2600);
+  assert.equal(result.payment.amount, 11322);
+});
