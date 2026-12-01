@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storefront checkout · live</title>
+  <link rel="stylesheet" href="board/board.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>Storefront checkout</h1>
+        <p class="sub"><span class="pill">production</span> <span id="release">release …</span></p>
+      </div>
+    </div>
+    <div class="clock" id="clock" aria-label="Time">--:--:--</div>
+  </header>
+
+  <section class="status ok" id="status" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <div>
+      <strong id="status-title">Checkout is healthy</strong>
+      <span id="status-detail">Orders are completing normally.</span>
+    </div>
+    <div class="timer" id="timer" hidden></div>
+  </section>
+
+  <section class="tiles">
+    <div class="tile"><span class="label">Orders completed</span><span class="value" id="completed">0</span></div>
+    <div class="tile bad" id="failed-tile"><span class="label">Orders failed</span><span class="value" id="failed">0</span></div>
+    <div class="tile"><span class="label">Revenue captured</span><span class="value" id="revenue">$0</span></div>
+    <div class="tile bad" id="lost-tile"><span class="label">Revenue lost</span><span class="value" id="lost">$0</span></div>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <h2>Last 120 orders <span class="hint" id="rate">0% failing</span></h2>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+    <div class="panel">
+      <h2>Live orders</h2>
+      <ul class="feed" id="feed"></ul>
+    </div>
+    <div class="panel wide">
+      <h2>Timeline</h2>
+      <ul class="events" id="events"></ul>
+    </div>
+  </section>
+
+  <footer>Simulated customer traffic, priced by the released checkout code.</footer>
+  <script type="module" src="board/board.js"></script>
+</body>
+</html>

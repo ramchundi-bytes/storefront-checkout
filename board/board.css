@@ -1,0 +1,62 @@
+:root {
+  --bg: #0b1220; --panel: #121c2e; --line: #22304a; --text: #e8eef9; --muted: #8fa0bd;
+  --blue: #4da3ff; --ok: #2fbf71; --bad: #ff5d5d; --bad-bg: #3a1620;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 28px; min-height: 100vh; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.brand { display: flex; gap: 14px; align-items: center; }
+.mark { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--blue), #0a6fd8); }
+h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.pill { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--blue); font-size: 12px; }
+.clock { font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 600; }
+
+.status { display: flex; align-items: center; gap: 14px; margin: 18px 0; padding: 14px 18px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--panel); transition: background .4s, border-color .4s; }
+.status .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ok); flex: none; }
+.status strong { display: block; font-size: 20px; }
+.status span { color: var(--muted); font-size: 15px; }
+.status.incident { background: var(--bad-bg); border-color: var(--bad); }
+.status.incident .dot { background: var(--bad); animation: pulse 1s infinite; }
+.status .timer { margin-left: auto; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--bad); }
+.status.ok .timer { color: var(--ok); }
+@keyframes pulse { 50% { opacity: .35; } }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+.label { display: block; color: var(--muted); font-size: 14px; }
+.value { display: block; font-size: 42px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 4px; }
+.tile.bad.on .value { color: var(--bad); }
+.tile.bad.on { border-color: var(--bad); }
+
+.grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; margin-top: 14px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; min-width: 0; }
+.panel.wide { grid-column: 1 / -1; }
+h2 { margin: 0 0 10px; font-size: 15px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; }
+.hint { font-weight: 500; }
+.hint.bad { color: var(--bad); }
+.dots { display: grid; grid-template-columns: repeat(24, 1fr); gap: 6px; }
+.dots i { aspect-ratio: 1; border-radius: 4px; background: #1b2740; }
+.dots i.ok { background: var(--ok); }
+.dots i.bad { background: var(--bad); }
+.feed, .events { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.feed li { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+.feed li:last-child, .events li:last-child { border-bottom: 0; }
+.feed .mark-ok { color: var(--ok); } .feed .mark-bad { color: var(--bad); }
+.feed .cart { overflow: hidden; text-overflow: ellipsis; flex: 1; color: var(--muted); }
+.feed .amount { font-variant-numeric: tabular-nums; }
+.feed li.bad .amount { color: var(--bad); }
+.events li { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.events time { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+.events .bad { color: var(--bad); } .events .ok { color: var(--ok); } .events .info { color: var(--blue); }
+footer { color: var(--muted); font-size: 12px; margin-top: 14px; }
+@media (max-width: 800px) {
+  body { padding: 14px; }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+  .value { font-size: 30px; } .clock { font-size: 24px; }
+  .dots { grid-template-columns: repeat(15, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .status.incident .dot { animation: none; } }

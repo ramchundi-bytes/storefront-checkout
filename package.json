@@ -1,0 +1,12 @@
+{
+  "name": "storefront-checkout",
+  "version": "1.4.2",
+  "private": true,
+  "description": "Checkout pricing and payment authorization for the storefront",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "monitor": "node monitor/synthetic.js"
+  },
+  "engines": { "node": ">=20" }
+}

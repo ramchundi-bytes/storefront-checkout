@@ -1,0 +1,77 @@
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: scripts/build-site.sh "$GITHUB_SHA" "$COMMIT_MESSAGE"
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4
+
+  # After every release: place synthetic orders. A failure alerts the on-call Autopilot.
+  monitor:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Synthetic checkout
+        run: |
+          set -o pipefail
+          node monitor/synthetic.js | tee monitor-report.txt
+      - name: Alert on-call
+        if: failure()
+        env:
+          ALERT_HOOK_URL: ${{ secrets.ALERT_HOOK_URL }}
+          ALERT_HOOK_TOKEN: ${{ secrets.ALERT_HOOK_TOKEN }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$ALERT_HOOK_URL" ] || [ -z "$ALERT_HOOK_TOKEN" ]; then
+            echo "No alert hook configured; skipping."; exit 0
+          fi
+          {
+            cat monitor-report.txt
+            echo
+            echo "Repository: $GITHUB_REPOSITORY (branch main)"
+            echo "Release: ${GITHUB_SHA:0:7} \"$(printf '%s' "$COMMIT_MESSAGE" | head -n 1)\""
+            echo "Started failing after this release. The test suite passed."
+          } | head -c 7000 > alert.txt
+          curl --fail-with-body -sS -X POST "$ALERT_HOOK_URL" \
+            -H "Authorization: Bearer $ALERT_HOOK_TOKEN" \
+            -H "Content-Type: text/plain" \
+            --data-binary @alert.txt

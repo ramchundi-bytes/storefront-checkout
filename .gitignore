@@ -1,0 +1,5 @@
+_site/
+node_modules/
+monitor-report.txt
+alert.txt
+.DS_Store
