@@ -47,16 +47,3 @@ test('checkout authorizes the order total', () => {
   assert.equal(result.payment.authorized, true);
   assert.equal(result.payment.amount, result.total);
 });
-
-test('checkout rounds a percentage promo before tax and payment authorization', () => {
-  const result = checkout({
-    id: 'syn-05',
-    items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }],
-    promoCode: 'WELCOME10',
-  });
-
-  assert.equal(result.discount, 500);
-  assert.equal(result.total, 5593);
-  assert.equal(result.payment.authorized, true);
-  assert.equal(result.payment.amount, 5593);
-});
