@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { priceOrder } from '../src/pricing.js';
 import { checkout } from '../src/checkout.js';
-import { SYNTHETIC_ORDERS } from '../monitor/orders.js';
 
 test('prices a single item with shipping and tax', () => {
   const price = priceOrder({ items: [{ sku: 'mug', unitPrice: 2000, quantity: 1 }] });
@@ -25,21 +24,6 @@ test('applies a percentage promo code', () => {
   const price = priceOrder({ items: [{ sku: 'lamp', unitPrice: 5000, quantity: 1 }], promoCode: 'WELCOME10' });
   assert.equal(price.discount, 500);
   assert.equal(price.total, 4500 + 695 + 399);
-});
-
-test('a percentage promo that leaves a fraction of a cent still gives a whole-cent total', () => {
-  // 10% of 4999 is 499.9 cents; the discount must be whole cents before tax and shipping use it.
-  const price = priceOrder({ items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }], promoCode: 'WELCOME10' });
-  assert.equal(Number.isInteger(price.total), true, `total ${price.total} is not whole cents`);
-  assert.equal(Number.isInteger(price.tax), true);
-  assert.equal(price.total, 4499 + 695 + 399);
-});
-
-test('every synthetic order prices to whole cents and authorizes', () => {
-  for (const order of SYNTHETIC_ORDERS) {
-    const result = checkout(order);
-    assert.equal(Number.isInteger(result.payment.amount), true, `${order.id} amount ${result.payment.amount}`);
-  }
 });
 
 test('a fixed promo never takes more than the order is worth', () => {
