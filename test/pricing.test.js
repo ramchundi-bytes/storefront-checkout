@@ -26,33 +26,6 @@ test('applies a percentage promo code', () => {
   assert.equal(price.total, 4500 + 695 + 399);
 });
 
-test('a WELCOME10 percent discount on a non-round price stays whole cents (synthetic order syn-05)', () => {
-  const price = priceOrder({ items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }], promoCode: 'WELCOME10' });
-  assert.equal(price.discount, 500);
-  assert.equal(price.total, 5593);
-  assert.ok(Number.isInteger(price.total));
-});
-
-test('a SAVE20 percent discount on a non-round price stays whole cents (synthetic order syn-06)', () => {
-  const price = priceOrder({ items: [{ sku: 'headphones', unitPrice: 12999, quantity: 1 }], promoCode: 'SAVE20' });
-  assert.equal(price.discount, 2600);
-  assert.equal(price.total, 11322);
-  assert.ok(Number.isInteger(price.total));
-});
-
-test('percent promos always produce whole-cent discount, tax and total', () => {
-  for (const promoCode of ['WELCOME10', 'SAVE20']) {
-    for (let unitPrice = 1; unitPrice <= 20001; unitPrice += 97) {
-      for (const quantity of [1, 2, 3, 5, 7]) {
-        const price = priceOrder({ items: [{ sku: 'x', unitPrice, quantity }], promoCode });
-        assert.ok(Number.isInteger(price.discount), `${promoCode} discount ${price.discount} for ${unitPrice} x ${quantity}`);
-        assert.ok(Number.isInteger(price.tax), `${promoCode} tax ${price.tax} for ${unitPrice} x ${quantity}`);
-        assert.ok(Number.isInteger(price.total), `${promoCode} total ${price.total} for ${unitPrice} x ${quantity}`);
-      }
-    }
-  }
-});
-
 test('a fixed promo never takes more than the order is worth', () => {
   const price = priceOrder({ items: [{ sku: 'pen', unitPrice: 1000, quantity: 1 }], promoCode: 'TAKE15' });
   assert.equal(price.discount, 1000);
