@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ steps.pages.outputs.page_url }}
+      url: ${{ steps.pages.outputs.page_url || steps.pages_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,11 +35,25 @@ jobs:
         env:
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
       - uses: actions/configure-pages@v5
+      # One artifact name per attempt, so re-running the release never finds an earlier attempt's copy.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}
+      # GitHub sometimes can't see a just-uploaded artifact yet: wait a moment, and retry the deploy once.
+      - run: sleep 10
       - id: pages
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - if: steps.pages.outcome == 'failure'
+        run: sleep 30
+      - id: pages_retry
+        if: steps.pages.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # After every release: place synthetic orders. A failure alerts the on-call Autopilot.
   monitor:
