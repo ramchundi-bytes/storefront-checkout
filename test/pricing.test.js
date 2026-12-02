@@ -47,3 +47,22 @@ test('checkout authorizes the order total', () => {
   assert.equal(result.payment.authorized, true);
   assert.equal(result.payment.amount, result.total);
 });
+
+test('a percentage promo on an odd-cent price still totals whole cents', () => {
+  // 4999 less 10% is 4499.1 cents: the discount must round to whole cents before tax and total.
+  const price = priceOrder({ items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }], promoCode: 'WELCOME10' });
+  assert.equal(price.discount, 500);
+  assert.equal(price.tax, 399);
+  assert.equal(price.total, 5593);
+});
+
+test('every synthetic monitor order prices to whole cents', async () => {
+  const { SYNTHETIC_ORDERS } = await import('../monitor/orders.js');
+  for (const order of SYNTHETIC_ORDERS) {
+    const price = priceOrder(order);
+    for (const [field, value] of Object.entries(price)) {
+      assert.ok(Number.isInteger(value), `${order.id} ${field} is ${value}, not whole cents`);
+    }
+    assert.doesNotThrow(() => checkout(order), `${order.id} should be authorized`);
+  }
+});
