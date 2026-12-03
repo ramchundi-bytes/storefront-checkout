@@ -20,7 +20,7 @@ function linePrice(item) {
   return { full, bulk };
 }
 
-/** What a promo code takes off the discounted subtotal, in whole cents. */
+/** What a promo code takes off the discounted subtotal, in cents. */
 function promoDiscount(promo, amount) {
   if (!promo) return 0;
   if (promo.type === 'percent') return Math.round((amount * promo.value) / 100);
