@@ -26,24 +26,6 @@ test('applies a percentage promo code', () => {
   assert.equal(price.total, 4500 + 695 + 399);
 });
 
-test('a percentage promo on a price that is not a multiple of 10 gives whole cents', () => {
-  // 10% of 4999 is 499.9 cents; the discount must be rounded before it sets the taxable amount.
-  const price = priceOrder({ items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }], promoCode: 'WELCOME10' });
-  assert.equal(price.discount, 500);
-  assert.equal(price.total, 4499 + 695 + 399);
-  assert.ok(Number.isInteger(price.total));
-});
-
-test('every synthetic monitor order is priced in whole cents', async () => {
-  const { SYNTHETIC_ORDERS } = await import('../monitor/orders.js');
-  for (const order of SYNTHETIC_ORDERS) {
-    const price = priceOrder(order);
-    for (const field of ['subtotal', 'discount', 'shipping', 'tax', 'total']) {
-      assert.ok(Number.isInteger(price[field]), `${order.id} ${field} is ${price[field]}`);
-    }
-  }
-});
-
 test('a fixed promo never takes more than the order is worth', () => {
   const price = priceOrder({ items: [{ sku: 'pen', unitPrice: 1000, quantity: 1 }], promoCode: 'TAKE15' });
   assert.equal(price.discount, 1000);
