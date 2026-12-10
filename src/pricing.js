@@ -51,12 +51,12 @@ export function priceOrder(order) {
 
   const afterBulk = subtotal - bulk;
   const promoOff = promoDiscount(promo, afterBulk);
-  const discount = bulk + promoOff;
+  const discount = Math.round(bulk + promoOff);
   const taxable = subtotal - discount;
   const freeShipping = promo?.type === 'shipping' || taxable >= FREE_SHIPPING_FROM_CENTS;
   const shipping = freeShipping ? 0 : SHIPPING_CENTS;
   const tax = Math.round(taxable * TAX_RATE);
   const total = taxable + shipping + tax;
 
-  return { subtotal, discount: Math.round(discount), shipping, tax, total };
+  return { subtotal, discount, shipping, tax, total };
 }
