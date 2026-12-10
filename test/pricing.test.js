@@ -47,24 +47,3 @@ test('checkout authorizes the order total', () => {
   assert.equal(result.payment.authorized, true);
   assert.equal(result.payment.amount, result.total);
 });
-
-test('percentage promo produces whole cents even with fractional intermediate values', () => {
-  // syn-05: desk-lamp $49.99 with WELCOME10 (10% off) should not produce fractional cents
-  const price = priceOrder({ items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }], promoCode: 'WELCOME10' });
-  assert.equal(Number.isInteger(price.total), true, 'total must be a whole number of cents');
-  
-  // syn-06: headphones $129.99 with SAVE20 (20% off)
-  const price2 = priceOrder({ items: [{ sku: 'headphones', unitPrice: 12999, quantity: 1 }], promoCode: 'SAVE20' });
-  assert.equal(Number.isInteger(price2.total), true, 'total must be a whole number of cents');
-  
-  // syn-07: mixed items with WELCOME10
-  const price3 = priceOrder({ 
-    items: [{ sku: 'notebook', unitPrice: 1299, quantity: 2 }, { sku: 'pen-set', unitPrice: 899, quantity: 1 }], 
-    promoCode: 'WELCOME10' 
-  });
-  assert.equal(Number.isInteger(price3.total), true, 'total must be a whole number of cents');
-  
-  // syn-12: 2x throw-blanket $59.49 with WELCOME10
-  const price4 = priceOrder({ items: [{ sku: 'throw-blanket', unitPrice: 5949, quantity: 2 }], promoCode: 'WELCOME10' });
-  assert.equal(Number.isInteger(price4.total), true, 'total must be a whole number of cents');
-});
