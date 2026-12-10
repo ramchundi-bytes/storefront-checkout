@@ -49,7 +49,18 @@ npm test >/dev/null 2>&1 || { echo "The bug branch should pass its tests"; exit 
 if node monitor/synthetic.js >/dev/null; then echo "The bug didn't break the monitor; check src/pricing.js"; exit 1; fi
 git commit -q -am "$TITLE" -m "Round the order's discount once, with its totals, instead of in each discount helper."
 git push -q -f origin "$BUG_BRANCH"
-gh pr create --base main --head "$BUG_BRANCH" --title "$TITLE" \
-  --body "Round the order's discount once, with its totals, instead of in each discount helper. No behaviour change intended; tests pass."
 git checkout -q main
-echo "Ready: merge the pull request above on stage."
+# GitHub sometimes refuses to open a pull request for a while (a server error): try a few times, then say how to do it by hand.
+BODY="Round the order's discount once, with its totals, instead of in each discount helper. No behaviour change intended; tests pass."
+for attempt in 1 2 3 4; do
+  if url="$(gh pr create --base main --head "$BUG_BRANCH" --title "$TITLE" --body "$BODY" 2>/dev/null)"; then
+    echo "$url"
+    echo "Ready: merge the pull request above on stage."
+    exit 0
+  fi
+  [ "$attempt" -lt 4 ] && { echo "GitHub didn't open the pull request; trying again in 20 seconds."; sleep 20; }
+done
+repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+echo "GitHub still won't open the pull request. The bug branch is pushed; open it by hand (title: $TITLE):"
+echo "  https://github.com/$repo/compare/main...$BUG_BRANCH?expand=1"
+exit 1
