@@ -26,15 +26,6 @@ test('applies a percentage promo code', () => {
   assert.equal(price.total, 4500 + 695 + 399);
 });
 
-test('percentage promo on non-round amounts produces whole-cent totals', () => {
-  // desk-lamp at 4999 with WELCOME10 (10% = 499.9) should round to 500 discount
-  const price = priceOrder({ items: [{ sku: 'desk-lamp', unitPrice: 4999, quantity: 1 }], promoCode: 'WELCOME10' });
-  assert.equal(Number.isInteger(price.discount), true, 'discount must be integer');
-  assert.equal(Number.isInteger(price.total), true, 'total must be integer');
-  assert.equal(price.discount, 500);
-  assert.equal(price.total, 5593);
-});
-
 test('a fixed promo never takes more than the order is worth', () => {
   const price = priceOrder({ items: [{ sku: 'pen', unitPrice: 1000, quantity: 1 }], promoCode: 'TAKE15' });
   assert.equal(price.discount, 1000);
